@@ -8,7 +8,7 @@
 //   - CSV and multi-chart PDF export
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import type { ApexOptions } from "apexcharts";
 import {
   Activity,
@@ -182,6 +182,7 @@ function BiomarkerGaugeCard({
   );
 }
 
+//longitudinal trend chart with pill toggles
 function BiomarkerTrendSection({
   snaps,
   colors,
@@ -199,7 +200,11 @@ function BiomarkerTrendSection({
     triglycerides: false,
   });
 
-  // Frozen references so react-apexcharts never tears down or redraws the SVG on pill click
+  //latest toggle state, read when series rebuild so visibility survives
+  const activeRef = useRef(activeSeries);
+  activeRef.current = activeSeries;
+
+  //only rebuilt when data or language changes, not on pill click
   const trendSeries = useMemo(() => {
     const keys: ("ldl" | "hdl" | "glucose" | "triglycerides")[] = [
       "ldl",
@@ -211,7 +216,7 @@ function BiomarkerTrendSection({
       .map((k) => ({
         name: `${t(BIOMARKERS[k].label)} (${BIOMARKERS[k].unit})`,
         color: SERIES_COLORS[k],
-        hidden: k === "triglycerides",
+        hidden: !activeRef.current[k],
         data: snaps
           .filter((s) => s[k] != null)
           .map((s) => ({
@@ -220,8 +225,10 @@ function BiomarkerTrendSection({
           })),
       }))
       .filter((s) => s.data.length > 0);
-  }, [snaps, t]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [snaps, locale]);
 
+  //chart config, keyed on locale instead of t so it stays stable
   const trendOptions = useMemo<ApexOptions>(
     () => ({
       chart: {
@@ -303,6 +310,7 @@ function BiomarkerTrendSection({
         y: { formatter: (v) => (v == null ? "" : `${v.toFixed(1)} mg/dL`) },
       },
     }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       colors.dark,
       colors.surface,
@@ -311,10 +319,10 @@ function BiomarkerTrendSection({
       colors.goodBand.fill,
       colors.goodBand.ink,
       locale,
-      t,
     ],
   );
 
+  //flip one series in place without redrawing the chart from props
   const handleToggle = async (
     key: "ldl" | "hdl" | "glucose" | "triglycerides",
   ) => {
@@ -342,6 +350,7 @@ function BiomarkerTrendSection({
             )}
           </p>
         </div>
+        {/*toggle pills*/}
         <div className="flex flex-wrap gap-1.5">
           {(["ldl", "hdl", "glucose", "triglycerides"] as const).map((key) => {
             const active = activeSeries[key];
@@ -367,6 +376,7 @@ function BiomarkerTrendSection({
         </div>
       </div>
 
+      {/*chart or empty state*/}
       {snaps.length >= 2 && trendSeries.length > 0 ? (
         <div className="h-[280px] w-full">
           <Chart
