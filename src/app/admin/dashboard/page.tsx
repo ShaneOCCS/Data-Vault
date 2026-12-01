@@ -280,7 +280,7 @@ export default function AdminDashboardPage() {
               </TabsList>
 
               <TabsContent value="list" className="space-y-4">
-                <KitIdListTab members={members} loadFailed={membersFailed} isSuperadmin={isSuperadmin} />
+                <KitIdListTab members={members} loadFailed={membersFailed} />
               </TabsContent>
 
               <TabsContent value="provision" className="space-y-4">

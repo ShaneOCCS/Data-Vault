@@ -36,11 +36,6 @@ const (
 // rather than ordinary bad luck.
 const kitIDGenerationRetries = 5
 
-// maxRecoveryKeyTopUp bounds how many fresh recovery keys one
-// /api/admin/members/{kitId}/recovery-keys request can mint, for the same
-// reason maxProvisionBatchCount exists — bcrypt hashing cost.
-const maxRecoveryKeyTopUp = 10
-
 type provisionRequest struct {
 	Count int `json:"count"`
 }
@@ -129,7 +124,7 @@ func (s *Server) provisionOneMember(ctx context.Context) (kitID string, plaintex
 }
 
 // hashAndStoreRecoveryKeys bcrypt-hashes each plaintext key and inserts the
-// hashes in one batch — shared by provisionOneMember and TopUpRecoveryKeys.
+// hashes in one batch — used by provisionOneMember.
 func (s *Server) hashAndStoreRecoveryKeys(ctx context.Context, kitID, purpose string, plaintextKeys []string) error {
 	hashes := make([]string, len(plaintextKeys))
 	for i, k := range plaintextKeys {
@@ -140,49 +135,6 @@ func (s *Server) hashAndStoreRecoveryKeys(ctx context.Context, kitID, purpose st
 		hashes[i] = h
 	}
 	return s.Store.InsertRecoveryKeys(ctx, kitID, purpose, hashes)
-}
-
-type topUpRecoveryKeysRequest struct {
-	Count int `json:"count"`
-}
-
-// TopUpRecoveryKeys mints fresh recovery-purpose keys for a member who has
-// used up their original 3 (lost their device three times). It NEVER mints a
-// signup-purpose key — that stays a one-time-per-member thing by design
-// (see claude.md's "Recovery keys have a purpose" section) — so a member
-// who somehow still needed first-enrollment access couldn't get it from
-// this endpoint even if an admin tried.
-func (s *Server) TopUpRecoveryKeys(w http.ResponseWriter, r *http.Request) {
-	kitID := r.PathValue("kitId")
-
-	var req topUpRecoveryKeysRequest
-	if err := decodeJSON(w, r, &req); err != nil || req.Count < 1 || req.Count > maxRecoveryKeyTopUp {
-		badRequest(w, "count must be an integer between 1 and 10")
-		return
-	}
-
-	ctx := r.Context()
-	if _, err := s.Store.GetMember(ctx, kitID); errors.Is(err, store.ErrNotFound) {
-		notFound(w)
-		return
-	} else if err != nil {
-		serverError(w)
-		return
-	}
-
-	keys, err := auth.GenerateRecoveryKeys(auth.RecoveryPurposeRecovery, req.Count)
-	if err != nil {
-		serverError(w)
-		return
-	}
-	if err := s.hashAndStoreRecoveryKeys(ctx, kitID, auth.RecoveryPurposeRecovery, keys); err != nil {
-		serverError(w)
-		return
-	}
-
-	adminEmail := adminEmailFromContext(ctx)
-	s.audit(r, kitID, "recovery_keys_topped_up", map[string]any{"count": req.Count}, &adminEmail)
-	writeJSON(w, http.StatusCreated, provisionedMember{KitID: kitID, RecoveryKeys: keys})
 }
 
 // Ingest accepts one CSV for one KIT ID, encrypts each row independently,
