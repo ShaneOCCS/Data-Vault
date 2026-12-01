@@ -91,7 +91,7 @@ export async function exportPdf(
   const { jsPDF } = await import("jspdf");
   const { default: autoTable } = await import("jspdf-autotable");
 
-  const doc = new jsPDF({ unit: "pt", format: "a4" });
+  const doc = new jsPDF({ unit: "pt", format: "a4", compress: true });
   const pageW = doc.internal.pageSize.getWidth();
   const margin = 40;
   let y = margin;
@@ -153,7 +153,7 @@ export async function exportPdf(
     doc.setFontSize(11);
     doc.text(img.title, margin, y);
     y += 8;
-    doc.addImage(img.dataUri, "PNG", margin, y, w, h);
+    doc.addImage(img.dataUri, "PNG", margin, y, w, h, undefined, "FAST");
     y += h + 20;
   }
 

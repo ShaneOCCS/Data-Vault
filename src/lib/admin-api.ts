@@ -115,12 +115,3 @@ export function ingestCsv(kitId: string, file: File): Promise<{ batchId: string;
   form.append('file', file);
   return adminFetch('/api/admin/ingest', { method: 'POST', body: form });
 }
-
-// Generate more recovery keys for an existing member (1-10 at a time).
-// Same response shape as provisioning, but every key here is a recovery key.
-export function topUpRecoveryKeys(kitId: string, count: number): Promise<ProvisionedMember> {
-  return adminFetch<ProvisionedMember>(`/api/admin/members/${encodeURIComponent(kitId)}/recovery-keys`, {
-    method: 'POST',
-    body: { count },
-  });
-}
