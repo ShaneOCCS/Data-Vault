@@ -28,7 +28,7 @@ Capstone project for ENG4001/ENG4003 at Algonquin College.
 
 **Administrators**
 - Sign in with an email address and password
-- Create Kit IDs and top up recovery keys
+- Create Kit IDs
 - Generate and scan Kit ID barcodes
 - Upload CSV records for a Kit ID
 - Invite and manage other administrators

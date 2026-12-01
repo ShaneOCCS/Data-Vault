@@ -74,7 +74,6 @@ func (s *Server) Routes() http.Handler {
 
 	// --- admin member management ---
 	mux.HandleFunc("POST /api/admin/provision", s.RequireAdminSession(s.Provision))
-	mux.HandleFunc("POST /api/admin/members/{kitId}/recovery-keys", s.RequireAdminSession(s.TopUpRecoveryKeys))
 	mux.HandleFunc("GET /api/admin/members", s.RequireAdminSession(s.ListMembers))
 	mux.HandleFunc("POST /api/admin/ingest", s.RequireAdminSession(s.Ingest))
 

@@ -1,28 +1,25 @@
 'use client';
 
 import { useState } from 'react';
-import { IdCard, KeyRound, Search, X } from 'lucide-react';
+import { IdCard, Search, X } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { MemberSummary } from '@/lib/admin-api';
 import { ListPager, usePagedList } from '@/components/admin/ListPager';
-import { TopUpKeysDialog } from '@/components/admin/TopUpKeysDialog';
 import { useT } from '@/lib/i18n';
 
 interface KitIdListTabProps {
   members: MemberSummary[];
   loadFailed: boolean;
-  isSuperadmin: boolean;
 }
 
-export function KitIdListTab({ members, loadFailed, isSuperadmin }: KitIdListTabProps) {
+export function KitIdListTab({ members, loadFailed }: KitIdListTabProps) {
   const { t, locale } = useT();
   const [search, setSearch] = useState('');
   // No "disabled" option on purpose — there's no deactivation concept for KIT
   // IDs in the backend yet (members has no active/disabled flag, unlike admins).
   const [statusFilter, setStatusFilter] = useState<'all' | 'registered' | 'pending'>('all');
-  const [topUpTarget, setTopUpTarget] = useState<string | null>(null);
 
   const filteredMembers = members.filter((m) => {
     const q = search.trim().toLowerCase();
@@ -107,21 +104,12 @@ export function KitIdListTab({ members, loadFailed, isSuperadmin }: KitIdListTab
                 <span className={`text-xs px-2 py-1 rounded-full font-medium ${m.registered ? 'bg-accent/10 text-accent' : 'bg-muted text-muted-foreground'}`}>
                   {m.registered ? t('Registered') : t('Pending setup')}
                 </span>
-                {/* Recovery keys let their holder take over an account, so
-                    only superadmins get this. The backend doesn't enforce that
-                    yet. A Pending Setup member has no enrollment to recover. */}
-                {isSuperadmin && m.registered && (
-                  <Button variant="outline" size="sm" onClick={() => setTopUpTarget(m.kitId)}>
-                    <KeyRound className="h-4 w-4 mr-2" /> {t('Top up keys')}
-                  </Button>
-                )}
               </div>
             </div>
           ))}
         </div>
         <ListPager {...pagedMembers.pager} />
       </CardContent>
-      {topUpTarget && <TopUpKeysDialog kitId={topUpTarget} onClose={() => setTopUpTarget(null)} />}
     </Card>
   );
 }

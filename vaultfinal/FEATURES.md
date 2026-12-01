@@ -180,10 +180,7 @@ The handler does not reset `registered=false`, because the signup key is already
 
 ## 8. Recovery key top-up
 
-**Endpoint:** `POST /api/admin/members/{kitId}/recovery-keys` (requires an admin session)
-**Handler:** `TopUpRecoveryKeys`
-
-Request: `{"count": N}` with `1 ≤ N ≤ 10`. The member must exist (otherwise 404). This endpoint creates **only `recovery`-purpose** keys and never signup keys. The keys are hashed, stored and returned once. Audit: `recovery_keys_topped_up` with `{count}`.
+**Removed.** The `POST /api/admin/members/{kitId}/recovery-keys` endpoint (`TopUpRecoveryKeys`) no longer exists. Members get their 3 recovery keys at provisioning time and admins cannot issue more.
 
 ---
 
@@ -295,7 +292,7 @@ Partial failure is handled the same way as provisioning: there is no transaction
 | Event | Principal | Actor admin | Detail |
 |---|---|---|---|
 | `member_provisioned` | KIT ID | ✓ | none |
-| `recovery_keys_topped_up` | KIT ID | ✓ | `{count}` |
+| `recovery_keys_topped_up` (legacy, no longer written) | KIT ID | ✓ | `{count}` |
 | `ingest` | KIT ID | ✓ | `{rowCount, filename}` |
 | `onboard_begin` / `onboard_complete` | KIT ID | none | none |
 | `login` / `recovery` | KIT ID | none | none |
@@ -422,7 +419,6 @@ Secrets are written to disk only in the env file. RDS and the app port are not r
 | POST | `/api/admin/invites` | admin | | `CreateInvite` |
 | POST | `/api/admin/invites/accept` | none | ✓ | `AcceptInvite` (400 bad password, 409 admin exists) |
 | POST | `/api/admin/provision` | admin | | `Provision` |
-| POST | `/api/admin/members/{kitId}/recovery-keys` | admin | | `TopUpRecoveryKeys` |
 | POST | `/api/admin/ingest` | admin | | `Ingest` |
 | POST | `/api/onboard/begin` | none | ✓ | `OnboardBegin` |
 | POST | `/api/onboard/complete` | none | ✓ | `OnboardComplete` |

@@ -20,7 +20,7 @@ const panel: AuthPanel = {
   points: [
     { title: 'Create KIT IDs', body: 'Generate KIT IDs with setup codes and recovery keys for new kits.' },
     { title: 'Upload results', body: 'Upload a CSV to a KIT ID so its owner can see it on their dashboard.' },
-    { title: 'Manage access', body: 'See every KIT ID, top up recovery keys and manage other admins.' },
+    { title: 'Manage access', body: 'See every KIT ID and manage other admins.' },
   ],
 };
 
