@@ -273,7 +273,7 @@ The tunnel only works for people who have the server's SSH key. Letting others r
 
 **This needs a backend change first.** The backend doesn't allow browser requests from other addresses yet (it has no **CORS** support), so a frontend running at, say, `http://localhost:3000` can't call it.
 
-The full guide is in **[`CORS.md`](../CORS.md)**: what to decide, what to change in the backend, what the frontend must send, and how to test it.
+The full guide is in **[`CORS.md`](../docs/CORS.md)**: what to decide, what to change in the backend, what the frontend must send, and how to test it.
 
 **In short, when it's time:**
 1. **Find out the frontend's address(es):** where it runs during development, and where it will be deployed.

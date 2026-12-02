@@ -64,7 +64,8 @@ Capstone project for ENG4001/ENG4003 at Algonquin College.
     ├── cmd/              # server, migrate, and bootstrap-admin
     ├── internal/         # Auth, crypto, handlers, ingestion, and storage
     ├── migrations/       # SQL migrations
-    └── deploy/           # AWS deployment files and scripts
+    ├── deploy/           # AWS deployment files and scripts
+    └── docs/             # Backend features, CORS notes, and change log
 ```
 
 ## Running locally
@@ -163,7 +164,7 @@ Never commit a real `.env` file.
 
 ## Further documentation
 
-- [`vaultfinal/FEATURES.md`](vaultfinal/FEATURES.md): backend behaviour and API
+- [`vaultfinal/docs/FEATURES.md`](vaultfinal/docs/FEATURES.md): backend behaviour and API
   details
 - [`vaultfinal/deploy/deploy.md`](vaultfinal/deploy/deploy.md): deployment guide
 
