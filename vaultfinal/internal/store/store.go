@@ -60,6 +60,13 @@ func New(pool *pgxpool.Pool) *Store {
 	return &Store{pool: pool}
 }
 
+// Ping checks that the database is reachable right now. Used by the health
+// check; pgxpool reconnects on its own after an outage, so a failing Ping
+// means "the database is down at this moment", not "the pool is broken".
+func (s *Store) Ping(ctx context.Context) error {
+	return s.pool.Ping(ctx)
+}
+
 // isUniqueViolation reports whether err is a Postgres unique_violation
 // (SQLSTATE 23505), regardless of which constraint triggered it.
 func isUniqueViolation(err error) bool {

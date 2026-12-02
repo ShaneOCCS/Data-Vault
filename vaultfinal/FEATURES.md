@@ -414,6 +414,7 @@ Secrets are written to disk only in the env file. RDS and the app port are not r
 
 | Method | Path | Auth | Rate-limited | Handler |
 |---|---|---|---|---|
+| GET | `/api/health` | none | | `Health` (200 `{"status":"ok"}`, or 503 `{"status":"unavailable"}` when the database is unreachable) |
 | POST | `/api/admin/auth/login` | none | ✓ | `AdminLogin` |
 | POST | `/api/admin/auth/logout` | admin | | `AdminLogout` |
 | POST | `/api/admin/invites` | admin | | `CreateInvite` |

@@ -9,11 +9,12 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { acceptInvite } from '@/lib/admin-api';
-import { ApiError, isRateLimited, RATE_LIMIT_MESSAGE } from '@/lib/api';
+import { ApiError, isRateLimited, isServiceUnavailable, RATE_LIMIT_MESSAGE, SERVICE_UNAVAILABLE_MESSAGE } from '@/lib/api';
 import { setAdminDisplayCache } from '@/lib/admin-session-cache';
 import { useT } from '@/lib/i18n';
 
 function acceptErrorMessage(e: unknown): string {
+  if (isServiceUnavailable(e)) return SERVICE_UNAVAILABLE_MESSAGE;
   if (isRateLimited(e)) return RATE_LIMIT_MESSAGE;
   if (e instanceof ApiError) {
     if (e.status === 400 || e.status === 409) return e.message; // password rejected, or account already exists

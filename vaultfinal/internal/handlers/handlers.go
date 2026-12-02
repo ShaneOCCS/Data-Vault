@@ -63,6 +63,9 @@ func (s *Server) Routes() http.Handler {
 
 	limit := s.credentialLimiter.Middleware
 
+	// --- health check (no session, no rate limit) ---
+	mux.HandleFunc("GET /api/health", s.Health)
+
 	// --- admin auth & invites ---
 	mux.HandleFunc("POST /api/admin/auth/login", limit(s.AdminLogin))
 	mux.HandleFunc("POST /api/admin/auth/logout", s.RequireAdminSession(s.AdminLogout))

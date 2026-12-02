@@ -37,7 +37,7 @@ import { AuthCard, AuthNote } from '@/components/site/SiteShell';
 import Link from 'next/link';
 import QRCode from 'qrcode'; // NEW: renders the QR client-side from the server's otpauthUrl, same approach as RegistrationFlow.tsx
 import { memberLogin, memberRecovery, onboardComplete } from '@/lib/member-api'; // NEW: real backend calls
-import { isRateLimited, RATE_LIMIT_MESSAGE } from '@/lib/api';
+import { authErrorMessage } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 
 // LAYOUT (vishva-charts): which screen shows is driven by the URL, so the
@@ -85,7 +85,7 @@ export function LoginFlow() {
       // KIT ID, not registered, wrong code) — matches the backend's own
       // anti-enumeration design, so this screen doesn't leak back what the
       // backend is specifically built to hide.
-      setError(isRateLimited(e) ? RATE_LIMIT_MESSAGE : 'Please double-check your KIT ID and code.');
+      setError(authErrorMessage(e, 'Please double-check your KIT ID and code.'));
     } finally {
       setLoading(false);
     }
@@ -112,7 +112,7 @@ export function LoginFlow() {
       setCode('');
       setStep('recoveryQr');
     } catch (e) {
-      setError(isRateLimited(e) ? RATE_LIMIT_MESSAGE : 'Please double-check your KIT ID and recovery key.');
+      setError(authErrorMessage(e, 'Please double-check your KIT ID and recovery key.'));
     } finally {
       setLoading(false);
     }
@@ -127,7 +127,7 @@ export function LoginFlow() {
       await onboardComplete(kitId, code);
       router.push('/dashboard');
     } catch (e) {
-      setError(isRateLimited(e) ? RATE_LIMIT_MESSAGE : 'Please check your authenticator app and re-enter the 6-digit code.');
+      setError(authErrorMessage(e, 'Please check your authenticator app and re-enter the 6-digit code.'));
     } finally {
       setLoading(false);
     }

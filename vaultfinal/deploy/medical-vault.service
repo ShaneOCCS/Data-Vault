@@ -14,7 +14,10 @@ Group=vaultapp
 ExecStartPre=+/opt/vaultfinal/fetch-secrets.sh
 EnvironmentFile=/etc/vaultfinal/vaultfinal.env
 ExecStart=/opt/vaultfinal/server
-Restart=on-failure
+# "always", not "on-failure": the app should come back whatever made it
+# exit, including a clean exit nobody asked for. `systemctl stop` still
+# stops it for good.
+Restart=always
 RestartSec=5
 
 # Defense in depth: even though this process only ever binds 127.0.0.1:8080

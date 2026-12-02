@@ -25,6 +25,9 @@ expect() { # expect CODE METHOD PATH BODY DESCRIPTION
 		die "$5: expected $1, got $got $(cat /tmp/vault-verify.out)"
 	fi
 }
+health="$(curl -s -o /tmp/vault-verify.out -w '%{http_code}' http://127.0.0.1:8080/api/health)"
+[ "$health" = "200" ] || die "Health check: expected 200, got $health $(cat /tmp/vault-verify.out). The app can't reach the database. See: sudo journalctl -u medical-vault -n 50"
+ok "Health check -> $health $(cat /tmp/vault-verify.out)"
 expect 401 POST /api/auth/login "{\"kitId\":\"$probe\",\"code\":\"000000\"}" "Login with an unknown KIT ID"
 expect 401 POST /api/admin/provision '{"count":1}' "Admin endpoint without a session"
 rm -f /tmp/vault-verify.out

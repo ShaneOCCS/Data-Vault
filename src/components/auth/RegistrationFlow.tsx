@@ -25,7 +25,7 @@ import { ArrowRight, Copy, Check, AlertCircle, Loader2 } from 'lucide-react';
 import { AuthCard, AuthNote } from '@/components/site/SiteShell';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { isRateLimited, RATE_LIMIT_MESSAGE } from '@/lib/api';
+import { authErrorMessage } from '@/lib/api';
 import Link from 'next/link';
 import { useT } from '@/lib/i18n';
 import QRCode from 'qrcode'; // NEW: renders the QR entirely in the browser from the server's otpauthUrl — the secret never gets sent to a third-party service like the old api.qrserver.com call did
@@ -80,7 +80,7 @@ export function RegistrationFlow() {
       // every onboard/begin failure (unknown KIT ID, bad/used/wrong-purpose
       // key) returns the same 401, so this screen shouldn't invent a more
       // specific one.
-      setError(isRateLimited(e) ? RATE_LIMIT_MESSAGE : 'Please double-check your KIT ID and registration code.');
+      setError(authErrorMessage(e, 'Please double-check your KIT ID and registration code.'));
     } finally {
       setLoading(false);
     }
@@ -97,7 +97,7 @@ export function RegistrationFlow() {
       // no detour through /login.
       router.push('/dashboard');
     } catch (e) {
-      setError(isRateLimited(e) ? RATE_LIMIT_MESSAGE : 'Please check your authenticator app and re-enter the 6-digit code.');
+      setError(authErrorMessage(e, 'Please check your authenticator app and re-enter the 6-digit code.'));
     } finally {
       setLoading(false);
     }

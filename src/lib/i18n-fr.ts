@@ -82,6 +82,8 @@ export const FR: Record<string, string> = {
   "Please double-check your KIT ID and recovery key.": "Veuillez vérifier votre KIT ID et votre clé de récupération.",
   "Please check your authenticator app and re-enter the 6-digit code.": "Vérifiez votre application d’authentification et entrez de nouveau le code à 6 chiffres.",
   "Too many attempts — please wait a moment and try again.": "Trop de tentatives — veuillez patienter un moment et réessayer.",
+  "We can't reach the Data Vault service right now. Please try again in a few minutes.": "Le service Data Vault est injoignable pour le moment. Veuillez réessayer dans quelques minutes.",
+  "Try again": "Réessayer",
   "Set up in about 2 minutes": "Configuration en environ 2 minutes",
   "Have these ready before you start:": "Ayez ceci sous la main avant de commencer :",
   "Your kit card": "La carte de votre trousse",

@@ -5,6 +5,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { PreferencesProvider, PREFS_BOOT_SCRIPT } from '@/lib/preferences';
 import { SettingsMenu } from '@/components/site/SettingsMenu';
+import { BackendStatusBanner } from '@/components/site/BackendStatusBanner';
 
 // next/font downloads the font at build time and serves it from this app, so
 // visitors' browsers never contact Google.
@@ -41,6 +42,7 @@ export default function RootLayout({
       <body className="font-body antialiased selection:bg-accent/30">
         <script dangerouslySetInnerHTML={{ __html: LOCALHOST_REDIRECT }} />
         <PreferencesProvider>
+          <BackendStatusBanner />
           {children}
           <SettingsMenu />
           <Toaster />

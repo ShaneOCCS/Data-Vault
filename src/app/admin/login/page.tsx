@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { adminLogin } from '@/lib/admin-api';
-import { isRateLimited, RATE_LIMIT_MESSAGE } from '@/lib/api';
+import { authErrorMessage } from '@/lib/api';
 import { setAdminDisplayCache } from '@/lib/admin-session-cache';
 import { useT } from '@/lib/i18n';
 
@@ -58,7 +58,7 @@ export default function AdminLoginPage() {
       router.push('/admin/dashboard');
     } catch (e) {
       // Generic message on purpose: don't tell an attacker whether the email exists
-      setError(isRateLimited(e) ? RATE_LIMIT_MESSAGE : 'Please double-check your email and password and try again.');
+      setError(authErrorMessage(e, 'Please double-check your email and password and try again.'));
       setLoading(false);
     }
   };
